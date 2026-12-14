@@ -22,7 +22,7 @@ A step starts only after the one before it has finished.
 |---|---|---|---|
 | 1/3 | `python -m gem_bids daily` | Updates the bid list (details below) | 2–5 hours |
 | 2/3 | `python -m gem_bids docs` | Downloads and parses the PDFs of the new bids (EMD, turnover, quantity, …) | 30–60 min |
-| 3/3 | `python -m gem_bids export --format structured` | Writes the full structured export | 30–60 min |
+| 3/3 | `python -m gem_bids export --format structured` | Writes the full structured export | 5–10 min |
 
 ### Inside step 1 (`daily`)
 

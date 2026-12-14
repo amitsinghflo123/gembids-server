@@ -36,6 +36,51 @@ flowchart TD
   The listing's internal `b.b_created_by` field and the names of individual
   consignee officers are never stored. Original PDFs on disk are unchanged.
 
+## Daily pipeline (the nightly job)
+
+One command runs the whole daily job. Run it from the project folder.
+
+| Command | What it does |
+|---|---|
+| `python daily_pipeline.py` | Normal run. On **Sunday** the daily step reads the whole ongoing list (takes longer) |
+| `python daily_pipeline.py --no-full` | Never reads the whole list, also not on Sunday |
+| `python daily_pipeline.py --full` | Reads the whole ongoing list today, on any day |
+| `python daily_pipeline.py --dry-run` | Shows the three steps without running them |
+
+What runs, in order:
+
+| Step | Command it runs | What it does | Usual time |
+|---|---|---|---|
+| 1/3 | `python -m gem_bids daily` | Cancelled, new, closed and extended bids | 2.5–4 hours |
+| 2/3 | `python -m gem_bids docs` | PDFs of the new bids | 30–60 min |
+| 3/3 | `python -m gem_bids export --format structured` | Full structured export | 5–10 min |
+
+If a run stops:
+
+| Command | When |
+|---|---|
+| `python daily_pipeline.py` | Same day: the same command continues where it stopped |
+| `python daily_pipeline.py --resume-date 2026-12-13` | It started before midnight and you restart after midnight |
+| `python daily_pipeline.py --rerun` | Today's run already finished and you want it again |
+
+If a step fails, the pipeline waits 1 hour and continues by itself (at most 5 tries).
+
+**Run it every night.** If one or more nights were skipped, run
+`python daily_pipeline.py --full` once, so the bids from the missed days are picked up.
+
+Results: open bids in `data/exports/daily_<date>/active_bids.csv` / `.jsonl`, run report in
+`data/exports/daily_<date>/summary.json`.
+
+Amendments are not in the pipeline. Run them once a week:
+```
+python -m gem_bids corrigenda
+python -m gem_bids docs
+```
+
+More detail: [README_PIPELINE.md](README_PIPELINE.md) (pipeline),
+[README_COMMANDS.md](README_COMMANDS.md) (every command),
+[README_DAILY_RULES.md](README_DAILY_RULES.md) (the daily rules).
+
 ## Setup (Windows, PowerShell)
 
 ```powershell
@@ -54,7 +99,8 @@ Copy-Item .env.example .env      # then edit if needed
 | `python -m gem_bids docs --limit 5` | Test: download + parse 5 PDFs |
 | `python -m gem_bids list` | Full listing crawl of all ongoing bids |
 | `python -m gem_bids docs` | Download + parse all missing / changed PDFs (resumable) |
-| `python -m gem_bids run` | `list` then `docs` (use this for the daily job) |
+| `python -m gem_bids run` | `list` then `docs`. For a first full build; the nightly job is `python daily_pipeline.py` |
+| `python -m gem_bids daily [--full \| --no-full]` | The nightly bid update alone (step 1 of the pipeline) |
 | `python -m gem_bids corrigenda [--limit N]` | Read GeM's corrigenda (extensions, amendment PDFs). An open bid is checked when first seen, when its listing changes, and every `GEM_CORRIGENDUM_RECHECK_DAYS` (default 3). `run` does this automatically. |
 | `python -m gem_bids attachments [--limit N]` | Download files the PDFs link to (buyer ATC, spec, BOQ uploads) and extract their text |
 | `python -m gem_bids reparse [--all]` | Re-run the parser on PDFs already on disk |
