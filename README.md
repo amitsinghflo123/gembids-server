@@ -77,6 +77,8 @@ python -m gem_bids corrigenda
 python -m gem_bids docs
 ```
 
+Flowchart of every step: [PIPELINE_FLOWCHART.md](PIPELINE_FLOWCHART.md).
+
 More detail: [README_PIPELINE.md](README_PIPELINE.md) (pipeline),
 [README_COMMANDS.md](README_COMMANDS.md) (every command),
 [README_DAILY_RULES.md](README_DAILY_RULES.md) (the daily rules).

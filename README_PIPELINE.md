@@ -4,6 +4,8 @@ Runs the whole daily job with one command, remembers which steps are finished,
 and continues where it stopped. Run all commands from the project folder (the
 folder that holds `daily_pipeline.py`).
 
+Flowchart of every step: [PIPELINE_FLOWCHART.md](PIPELINE_FLOWCHART.md).
+
 ## Run commands
 
 | Command | What it does |

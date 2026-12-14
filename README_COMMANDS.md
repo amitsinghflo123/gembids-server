@@ -148,7 +148,7 @@ Output: `data/exports/daily_<date>/`
 | `new_bids.csv` | Bids added in this run |
 | `extended_bids.csv` | Old end date → new end date |
 | `cancelled_bids.csv` | Bids cancelled in this run |
-| `closed_bids.csv` | Bids closed in this run |
+| `closed_bids.json` | Bids closed in this run (JSON array, one bid per line) |
 | `summary.json` | Run report: success / partial / failed, counts, alerts |
 
 ### `docs` — PDFs
